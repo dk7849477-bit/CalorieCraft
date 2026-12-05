@@ -6,11 +6,10 @@ import plotly.express as px
 st.set_page_config(
     page_title="CalorieCraft — Здоровое питание и баланс белка",
     page_icon="🥗",
-    layout="wide"
+    layout="wide")
     st.markdown(
     '<script>document.documentElement.lang = "ru";</script>',
     unsafe_allow_html=True
-)
 )
 
 # --- СТИЛИЗАЦИЯ ИНТЕРФЕЙСА И ВЕРХНЕГО МЕНЮ ---
