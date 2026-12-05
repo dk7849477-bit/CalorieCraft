@@ -37,28 +37,28 @@ st.markdown("""
 
 # --- ШАПКА САЙТА ---
 st.title("🥗 CalorieCraft")
-st.caption("Научный подход к здоровому питанию, балансу белка и построению рациона")
+st.caption("Научный подход к здоровому питанию, балансу белка и построению персонального рациона")
 
 # --- ВЕРХНЯЯ НАВИГАЦИЯ ---
-tab_main, tab_loss, tab_gain, tab_calc = st.tabs(list((
+tab_main, tab_loss, tab_gain, tab_calc = st.tabs([
     "ГЛАВНАЯ",
     "РАЦИОН ДЛЯ ПОХУДЕНИЯ",
     "РАЦИОН ДЛЯ НАБОРА МАССЫ",
     "КАЛЬКУЛЯТОР БЕЛКА"
-)))
+])
 # ==============================================================================
-# 0. ГЛАВНАЯ СТРАНИЦА (ОТКРЫТА ПРИ ВХОДЕ НА САЙТ)
+# 0. ГЛАВНАЯ СТРАНИЦА (РАСШИРЕННАЯ)
 # ==============================================================================
 with tab_main:
     st.header("Почему правильное питание и достаток белка — фундамент здоровья?")
-    
+
     st.markdown("""
     Правильное питание — это не жёсткие ограничения и отказ от любимой еды, а **сбалансированное поступление энергии и строительных нутриентов**, 
     необходимых каждой клетке нашего тела. Главную роль в этом процессе играет **белок (протеин)** — основной строительный материал 
     для мышц, кожи, гормонов, ферментов и иммунной системы.
     """)
 
-    col1, col2, col3 = st.columns(3)
+    col1, col2, col3, col4 = st.columns(4)
     with col1:
         st.success(
             "🧬 **Строительный материал**\n\n"
@@ -73,92 +73,177 @@ with tab_main:
         )
     with col3:
         st.warning(
-            "🔥 **Контроль аппетита и энергии**\n\n"
-            "Белок дольше всего переваривается, даёт стабильное чувство сытости и требует до 25–30% "
-            "собственной калорийности только на своё усвоение."
+            "🔥 **Термический эффект**\n\n"
+            "Белок дольше всего переваривается, даёт стабильное чувство сытости и тратит до **25–30%** "
+            "своей калорийности только на собственное усвоение."
+        )
+    with col4:
+        st.error(
+            "🧠 **Нейромедиаторы и фокус**\n\n"
+            "Аминокислоты тирозин и триптофан необходимы для синтеза дофамина и серотонина — "
+            "гормонов концентрации, мотивации и хорошего сна."
         )
 
     st.markdown("---")
-    st.subheader("📊 Наглядный баланс здорового рациона")
+    st.subheader("📊 Наглядный баланс здорового рациона и роль макронутриентов")
 
     chart_col1, chart_col2 = st.columns(2)
 
     with chart_col1:
         plate_df = pd.DataFrame({
-            "Компонент тарелки": list((
+            "Компонент тарелки": [
                 "Овощи, зелень и клетчатка (50%)",
                 "Полноценный белок (25%)",
                 "Сложные углеводы и полезные жиры (25%)"
-            )),
-            "Доля (%)": list((50, 25, 25))
+            ],
+            "Доля (%)": [50, 25, 25]
         })
         fig_plate = px.pie(
             plate_df,
             values="Доля (%)",
             names="Компонент тарелки",
             hole=0.45,
-            title="🍽️ Принцип идеальной тарелки (каждый приём пищи)",
-            color_discrete_sequence=list(("#43A047", "#EF5350", "#FFA726"))
+            title="🍽️ Принцип Гарвардской тарелки (каждый приём пищи)",
+            color_discrete_sequence=["#43A047", "#EF5350", "#FFA726"]
         )
         fig_plate.update_traces(textinfo="percent+label", textposition="inside")
         fig_plate.update_layout(showlegend=False, height=400, margin=dict(t=50, b=20, l=20, r=20))
-        st.plotly_chart(fig_plate, use_container_width=True)
+        st.plotly_chart(fig_plate, use_container_width=True, key="main_plate")
 
     with chart_col2:
         protein_roles = pd.DataFrame({
-            "Функция в организме": list((
+            "Функция в организме": [
                 "Мышцы и опорно-двигательный аппарат",
                 "Ферменты и обмен веществ",
                 "Иммунная защита (антитела)",
                 "Кожа, волосы, ногти и коллаген",
                 "Транспорт кислорода и гормоны"
-            )),
-            "Значимость (%)": list((40, 25, 15, 10, 10))
+            ],
+            "Значимость (%)": [40, 25, 15, 10, 10]
         })
         fig_roles = px.bar(
             protein_roles,
             x="Значимость (%)",
             y="Функция в организме",
             orientation="h",
+            text="Значимость (%)",
             title="💪 Куда организм направляет белок из пищи",
             color="Значимость (%)",
             color_continuous_scale="Greens"
         )
+        fig_roles.update_traces(textposition="outside")
         fig_roles.update_layout(
             showlegend=False,
             coloraxis_showscale=False,
             height=400,
+            xaxis_range=[0, 48],
             margin=dict(t=50, b=20, l=20, r=20),
             yaxis=dict(autorange="reversed")
         )
-        st.plotly_chart(fig_roles, use_container_width=True)
+        st.plotly_chart(fig_roles, use_container_width=True, key="main_roles")
+
+    st.markdown("---")
+    st.subheader("🔬 Усвояемость белка и сравнение БЖУ под разные цели")
+
+    chart_col3, chart_col4 = st.columns(2)
+
+    with chart_col3:
+        digest_df = pd.DataFrame({
+            "Источник белка": [
+                "Яичный белок / Сывороточный протеин",
+                "Рыба и морепродукты",
+                "Курица, индейка, постная говядина",
+                "Творог и кисломолочные продукты",
+                "Соя и тофу",
+                "Чечевица, нут, фасоль",
+                "Орехи и злаки"
+            ],
+            "Биодоступность (%)": [98, 95, 92, 90, 86, 75, 65]
+        })
+        fig_digest = px.bar(
+            digest_df,
+            x="Биодоступность (%)",
+            y="Источник белка",
+            orientation="h",
+            text="Биодоступность (%)",
+            title="🧬 Индекс усвояемости разных источников белка (%)",
+            color="Биодоступность (%)",
+            color_continuous_scale="Teal"
+        )
+        fig_digest.update_traces(textposition="outside")
+        fig_digest.update_layout(
+            showlegend=False,
+            coloraxis_showscale=False,
+            height=400,
+            xaxis_range=[0, 110],
+            margin=dict(t=50, b=20, l=20, r=20),
+            yaxis=dict(autorange="reversed")
+        )
+        st.plotly_chart(fig_digest, use_container_width=True, key="main_digest")
+
+    with chart_col4:
+        macro_compare_df = pd.DataFrame({
+            "Цель": [
+                "Похудение", "Похудение", "Похудение",
+                "Поддержание", "Поддержание", "Поддержание",
+                "Набор массы", "Набор массы", "Набор массы"
+            ],
+            "Нутриент": ["Белки", "Жиры", "Углеводы"] * 3,
+            "Доля калорий (%)": [32, 28, 40, 25, 30, 45, 25, 25, 50]
+        })
+        fig_macro = px.bar(
+            macro_compare_df,
+            x="Цель",
+            y="Доля калорий (%)",
+            color="Нутриент",
+            barmode="group",
+            text="Доля калорий (%)",
+            title="⚖️ Как меняется баланс БЖУ в зависимости от цели",
+            color_discrete_map={"Белки": "#EF5350", "Жиры": "#42A5F5", "Углеводы": "#FFA726"}
+        )
+        fig_macro.update_traces(textposition="outside")
+        fig_macro.update_layout(height=400, yaxis_range=[0, 60], margin=dict(t=50, b=20, l=20, r=20))
+        st.plotly_chart(fig_macro, use_container_width=True, key="main_macro")
+
+    st.markdown("---")
+    st.subheader("📌 5 золотых правил здорового рациона на каждый день")
+    r1, r2 = st.columns(2)
+    with r1:
+        st.markdown("""
+        1. **Правило 30 г белка на завтрак.** Утренний приём пищи с высоким содержанием белка снижает тягу к сладкому вечером на 40–50%.
+        2. **Минимум 400 г овощей и фруктов в день.** Клетчатка питает микробиом кишечника и замедляет скачки сахара в крови.
+        3. **Не бойтесь полезных жиров.** Омега-3 из рыбы, авокадо, орехи и нерафинированные масла критически важны для мозга и сосудов.
+        """)
+    with r2:
+        st.markdown("""
+        4. **Правило 80/20.** 80% рациона должны составлять цельные минимально обработанные продукты, а 20% можно оставить на любимые блюда без чувства вины.
+        5. **Сон и вода усиливают эффект питания.** Недосып повышает уровень грелина (гормона голода) и снижает скорость восстановления тканей.
+        """)
 # ==============================================================================
-# 1. ВКЛАДКА: РАЦИОН ДЛЯ ПОХУДЕНИЯ (ПЕРСОНАЛЬНЫЙ РАСЧЁТ)
+# 1. ВКЛАДКА: РАЦИОН ДЛЯ ПОХУДЕНИЯ (РАСШИРЕННЫЙ)
 # ==============================================================================
 with tab_loss:
     st.header("📉 Персональный рацион для здорового похудения")
     st.write(
         "Укажите ваши параметры — система рассчитает безопасный дефицит калорий (−18% от нормы расхода), "
-        "повышенную норму белка для защиты мышц и подстроит граммовки меню под вас."
+        "повышенную норму белка для защиты мышц и построит прогноз снижения веса."
     )
 
-    # Поля ввода параметров пользователя
     lc1, lc2, lc3 = st.columns(3)
     with lc1:
         l_weight = st.number_input("Ваш вес (кг):", min_value=35.0, max_value=220.0, value=75.0, step=0.5, key="loss_w")
         l_height = st.number_input("Ваш рост (см):", min_value=120, max_value=230, value=175, step=1, key="loss_h")
     with lc2:
         l_age = st.number_input("Ваш возраст (лет):", min_value=18, max_value=100, value=30, step=1, key="loss_a")
-        l_gender = st.radio("Ваш пол:", list(("Мужской", "Женский")), horizontal=True, key="loss_g")
+        l_gender = st.radio("Ваш пол:", ["Мужской", "Женский"], horizontal=True, key="loss_g")
     with lc3:
-        l_activity = st.selectbox("Уровень активности:", list((
+        l_activity = st.selectbox("Уровень активности:", [
             "Минимальный (сидячая работа)",
             "Лёгкий (1–3 тренировки в неделю)",
             "Средний (3–5 тренировок в неделю)",
             "Высокий (активный спорт каждый день)"
-        )), index=1, key="loss_act")
+        ], index=1, key="loss_act")
 
-    # Расчёт базового обмена (Миффлин-Сан Жеор)
     if l_gender == "Мужской":
         l_bmr = (10 * l_weight) + (6.25 * l_height) - (5 * l_age) + 5
         min_safe_cal = 1500
@@ -173,28 +258,26 @@ with tab_loss:
         "Высокий (активный спорт каждый день)": 1.725
     }
     l_tdee = l_bmr * act_multipliers[l_activity]
-    # Дефицит 18%, но не ниже безопасного физиологического минимума
     l_target_cal = max(round(l_tdee * 0.82), min_safe_cal)
 
-    # Расчёт БЖУ для похудения (высокий белок)
     l_protein = round(l_weight * 1.7)
     l_fats = round((l_target_cal * 0.27) / 9)
     l_carbs = max(round((l_target_cal - (l_protein * 4) - (l_fats * 9)) / 4), 50)
+    l_water = round(l_weight * 0.032, 1)
 
-    # Коэффициент масштабирования порций относительно базового меню 1650 ккал
     k_loss = l_target_cal / 1650.0
 
     st.markdown("---")
-    lm1, lm2, lm3, lm4 = st.columns(4)
-    lm1.metric("🔥 Ваша норма на похудение", f"{l_target_cal} ккал", f"Поддержание: {round(l_tdee)} ккал")
+    lm1, lm2, lm3, lm4, lm5 = st.columns(5)
+    lm1.metric("🔥 Норма на похудение", f"{l_target_cal} ккал", f"Расход: {round(l_tdee)} ккал")
     lm2.metric("🥩 Белки в день", f"{l_protein} г", "Защита мышц")
     lm3.metric("🥑 Жиры в день", f"{l_fats} г", "Гормональный баланс")
     lm4.metric("🌾 Углеводы в день", f"{l_carbs} г", "Энергия без срывов")
+    lm5.metric("💧 Норма воды", f"{l_water} л", "Ускорение метаболизма")
 
     st.markdown("---")
-    l_col1, l_col2 = st.columns(list((1.2, 1)))
+    l_col1, l_col2 = st.columns([1.2, 1])
 
-    # Динамический расчёт калорий по приёмам пищи
     cal_b = round(l_target_cal * 0.26)
     cal_l = round(l_target_cal * 0.34)
     cal_s = round(l_target_cal * 0.14)
@@ -224,8 +307,8 @@ with tab_loss:
     with l_col2:
         st.subheader("📊 Распределение калорий по приёмам пищи")
         loss_df = pd.DataFrame({
-            "Приём пищи": list(("Завтрак", "Обед", "Перекус", "Ужин")),
-            "Калории": list((cal_b, cal_l, cal_s, cal_d))
+            "Приём пищи": ["Завтрак", "Обед", "Перекус", "Ужин"],
+            "Калории": [cal_b, cal_l, cal_s, cal_d]
         })
         fig_loss = px.bar(
             loss_df,
@@ -234,38 +317,90 @@ with tab_loss:
             text="Калории",
             color="Приём пищи",
             title=f"Ваш план калорийности ({l_target_cal} ккал/день)",
-            color_discrete_sequence=list(("#66BB6A", "#2E7D32", "#A5D6A7", "#388E3C"))
+            color_discrete_sequence=["#66BB6A", "#2E7D32", "#A5D6A7", "#388E3C"]
         )
         fig_loss.update_traces(textposition="outside")
-        fig_loss.update_layout(showlegend=False, height=430, yaxis_range=list((0, max(cal_l * 1.3, 400))))
-        st.plotly_chart(fig_loss, use_container_width=True)
+        fig_loss.update_layout(showlegend=False, height=430, yaxis_range=[0, max(cal_l * 1.3, 400)])
+        st.plotly_chart(fig_loss, use_container_width=True, key="loss_meals")
+
+    st.markdown("---")
+    l_extra1, l_extra2 = st.columns(2)
+
+    with l_extra1:
+        st.subheader("📉 Прогноз здорового снижения веса на 12 недель")
+        daily_deficit = max(l_tdee - l_target_cal, 250)
+        weekly_loss = (daily_deficit * 7) / 7700.0
+        weeks = list(range(0, 13))
+        projected_weights = [round(max(l_weight - weekly_loss * w, 45.0), 1) for w in weeks]
+
+        prog_df = pd.DataFrame({
+            "Неделя": [f"Нед. {w}" for w in weeks],
+            "Ожидаемый вес (кг)": projected_weights
+        })
+        fig_prog = px.line(
+            prog_df,
+            x="Неделя",
+            y="Ожидаемый вес (кг)",
+            markers=True,
+            text="Ожидаемый вес (кг)",
+            title=f"Темп: ~{weekly_loss:.2f} кг в неделю (без потери мышц)"
+        )
+        fig_prog.update_traces(textposition="top center", line=dict(color="#2E7D32", width=3))
+        fig_prog.update_layout(height=380, yaxis_range=[min(projected_weights) - 2, max(projected_weights) + 2])
+        st.plotly_chart(fig_prog, use_container_width=True, key="loss_forecast")
+
+    with l_extra2:
+        st.subheader("🔄 Умные замены для снижения калорий без голода")
+        swaps_df = pd.DataFrame({
+            "Обычный продукт": [
+                "Майонез (100 г)",
+                "Сладкий латте с сиропом (300 мл)",
+                "Свинина жирная (150 г)",
+                "Белый батон (100 г)",
+                "Картофель фри (150 г)"
+            ],
+            "Здоровая альтернатива": [
+                "Греческий йогурт + горчица",
+                "Американо с молоком без сахара",
+                "Филе бедра индейки без кожи",
+                "Цельнозерновой хлеб с отрубями",
+                "Запечённый картофель в специях"
+            ],
+            "Экономия за порцию": [
+                "-510 ккал",
+                "-210 ккал",
+                "-240 ккал",
+                "-65 ккал",
+                "-280 ккал"
+            ]
+        })
+        st.dataframe(swaps_df, use_container_width=True, hide_index=True)
+        st.success("💡 **Совет:** высокий объём овощей и 1.7 г белка на кг веса позволяют худеть комфортно без постоянного чувства голода.")
 # ==============================================================================
-# 2. ВКЛАДКА: РАЦИОН ДЛЯ НАБОРА МАССЫ (ПЕРСОНАЛЬНЫЙ РАСЧЁТ)
+# 2. ВКЛАДКА: РАЦИОН ДЛЯ НАБОРА МАССЫ (РАСШИРЕННЫЙ)
 # ==============================================================================
 with tab_gain:
     st.header("📈 Персональный рацион для набора мышечной массы")
     st.write(
         "Укажите ваши параметры — система рассчитает умеренный профицит калорий (+15% к норме расхода) "
-        "для роста мышц с минимумом жира и автоматически подберёт объём порций."
+        "для роста мышц с минимумом жира и покажет прогноз прогресса."
     )
 
-    # Поля ввода параметров пользователя
     gc1, gc2, gc3 = st.columns(3)
     with gc1:
         g_weight = st.number_input("Ваш вес (кг):", min_value=35.0, max_value=220.0, value=70.0, step=0.5, key="gain_w")
         g_height = st.number_input("Ваш рост (см):", min_value=120, max_value=230, value=178, step=1, key="gain_h")
     with gc2:
         g_age = st.number_input("Ваш возраст (лет):", min_value=18, max_value=100, value=25, step=1, key="gain_a")
-        g_gender = st.radio("Ваш пол:", list(("Мужской", "Женский")), horizontal=True, key="gain_g")
+        g_gender = st.radio("Ваш пол:", ["Мужской", "Женский"], horizontal=True, key="gain_g")
     with gc3:
-        g_activity = st.selectbox("Уровень активности:", list((
+        g_activity = st.selectbox("Уровень активности:", [
             "Минимальный (сидячая работа)",
             "Лёгкий (1–3 тренировки в неделю)",
             "Средний (3–5 тренировок в неделю)",
             "Высокий (активный спорт каждый день)"
-        )), index=2, key="gain_act")
+        ], index=2, key="gain_act")
 
-    # Расчёт базового обмена
     if g_gender == "Мужской":
         g_bmr = (10 * g_weight) + (6.25 * g_height) - (5 * g_age) + 5
     else:
@@ -278,26 +413,25 @@ with tab_gain:
         "Высокий (активный спорт каждый день)": 1.725
     }
     g_tdee = g_bmr * act_multipliers_g[g_activity]
-    # Профицит +15% для качественного набора
     g_target_cal = round(g_tdee * 1.15)
 
-    # Расчёт БЖУ для набора массы
     g_protein = round(g_weight * 1.9)
     g_fats = round((g_target_cal * 0.25) / 9)
     g_carbs = round((g_target_cal - (g_protein * 4) - (g_fats * 9)) / 4)
+    g_water = round(g_weight * 0.035, 1)
 
-    # Коэффициент масштабирования порций относительно базового меню 2750 ккал
     k_gain = g_target_cal / 2750.0
 
     st.markdown("---")
-    gm1, gm2, gm3, gm4 = st.columns(4)
-    gm1.metric("🔥 Ваша норма на набор", f"{g_target_cal} ккал", f"Профицит: +{g_target_cal - round(g_tdee)} ккал")
+    gm1, gm2, gm3, gm4, gm5 = st.columns(5)
+    gm1.metric("🔥 Норма на набор", f"{g_target_cal} ккал", f"Профицит: +{g_target_cal - round(g_tdee)} ккал")
     gm2.metric("🥩 Белки в день", f"{g_protein} г", "Строительный материал")
     gm3.metric("🥑 Жиры в день", f"{g_fats} г", "Восстановление")
     gm4.metric("🌾 Углеводы в день", f"{g_carbs} г", "Энергия для роста")
+    gm5.metric("💧 Норма воды", f"{g_water} л", "Транспорт нутриентов")
 
     st.markdown("---")
-    g_col1, g_col2 = st.columns(list((1.2, 1)))
+    g_col1, g_col2 = st.columns([1.2, 1])
 
     g_cal_b = round(g_target_cal * 0.25)
     g_cal_l = round(g_target_cal * 0.31)
@@ -327,8 +461,8 @@ with tab_gain:
     with g_col2:
         st.subheader("📊 Соотношение ваших БЖУ в граммах")
         gain_df = pd.DataFrame({
-            "Макронутриент": list((f"Углеводы ({g_carbs} г)", f"Белки ({g_protein} г)", f"Жиры ({g_fats} г)")),
-            "Граммы в день": list((g_carbs, g_protein, g_fats))
+            "Макронутриент": [f"Углеводы ({g_carbs} г)", f"Белки ({g_protein} г)", f"Жиры ({g_fats} г)"],
+            "Граммы в день": [g_carbs, g_protein, g_fats]
         })
         fig_gain = px.pie(
             gain_df,
@@ -336,36 +470,88 @@ with tab_gain:
             names="Макронутриент",
             hole=0.42,
             title=f"Баланс нутриентов ({g_target_cal} ккал/день)",
-            color_discrete_sequence=list(("#FFA726", "#EF5350", "#42A5F5"))
+            color_discrete_sequence=["#FFA726", "#EF5350", "#42A5F5"]
         )
         fig_gain.update_traces(textinfo="label+percent", textposition="inside")
         fig_gain.update_layout(showlegend=False, height=430)
-        st.plotly_chart(fig_gain, use_container_width=True)
+        st.plotly_chart(fig_gain, use_container_width=True, key="gain_pie")
+
+    st.markdown("---")
+    g_extra1, g_extra2 = st.columns(2)
+
+    with g_extra1:
+        st.subheader("📈 Прогноз качественного набора массы на 12 недель")
+        daily_surplus = g_target_cal - g_tdee
+        weekly_gain = (daily_surplus * 7) / 7700.0
+        g_weeks = list(range(0, 13))
+        g_proj_weights = [round(g_weight + weekly_gain * w, 1) for w in g_weeks]
+
+        g_prog_df = pd.DataFrame({
+            "Неделя": [f"Нед. {w}" for w in g_weeks],
+            "Ожидаемый вес (кг)": g_proj_weights
+        })
+        fig_g_prog = px.line(
+            g_prog_df,
+            x="Неделя",
+            y="Ожидаемый вес (кг)",
+            markers=True,
+            text="Ожидаемый вес (кг)",
+            title=f"Плавный рост: ~+{weekly_gain:.2f} кг в неделю (минимум жира)"
+        )
+        fig_g_prog.update_traces(textposition="top center", line=dict(color="#EF6C00", width=3))
+        fig_g_prog.update_layout(height=380, yaxis_range=[min(g_proj_weights) - 1.5, max(g_proj_weights) + 2])
+        st.plotly_chart(fig_g_prog, use_container_width=True, key="gain_forecast")
+
+    with g_extra2:
+        st.subheader("⚡ Питание вокруг тренировки (тайминг)")
+        timing_df = pd.DataFrame({
+            "Этап": [
+                "За 1.5–2 часа ДО тренировки",
+                "Во время тренировки",
+                "В течение 1–2 часов ПОСЛЕ",
+                "Перед сном (за 1 час)"
+            ],
+            "Цель": [
+                "Запас гликогена и защита от катаболизма",
+                "Поддержание водно-солевого баланса",
+                "Запуск синтеза мышечного белка",
+                "Медленное питание мышц ночью"
+            ],
+            "Пример приёма": [
+                "Гречка / рис + куриная грудка и овощи",
+                "Чистая вода (500–700 мл)",
+                "Творог / омлет / рыба + банан или крупа",
+                "Творог 5% или натуральный греческий йогурт"
+            ]
+        })
+        st.dataframe(timing_df, use_container_width=True, hide_index=True)
+        st.info("💡 **Важно:** мышцы растут не во время тренировки, а во время восстановления и сна при достатке белка и калорий.")
 # ==============================================================================
-# 3. ВКЛАДКА: КАЛЬКУЛЯТОР БЕЛКА
+# 3. ВКЛАДКА: КАЛЬКУЛЯТОР БЕЛКА (РАСШИРЕННЫЙ)
 # ==============================================================================
 with tab_calc:
     st.header("🧮 Персональный калькулятор дневной нормы белка")
-    st.write("Введите ваши параметры, чтобы узнать оптимальное количество белка в день с учётом роста, веса, возраста и цели.")
+    st.write("Введите ваши параметры, чтобы узнать оптимальное количество белка в день с учётом роста, веса, возраста, активности и цели.")
 
     in_col1, in_col2 = st.columns(2)
     with in_col1:
-        weight = st.number_input("Ваш текущий вес (кг):", min_value=30.0, max_value=220.0, value=70.0, step=0.5)
-        height = st.number_input("Ваш рост (см):", min_value=120, max_value=230, value=175, step=1)
-        age = st.number_input("Ваш возраст (лет):", min_value=14, max_value=100, value=28, step=1)
+        weight = st.number_input("Ваш текущий вес (кг):", min_value=30.0, max_value=220.0, value=70.0, step=0.5, key="calc_w")
+        height = st.number_input("Ваш рост (см):", min_value=120, max_value=230, value=175, step=1, key="calc_h")
+        age = st.number_input("Ваш возраст (лет):", min_value=14, max_value=100, value=28, step=1, key="calc_a")
 
     with in_col2:
-        gender = st.radio("Пол:", list(("Мужской", "Женский")), horizontal=True)
-        activity = st.selectbox("Уровень физической активности:", list((
-            "Низкий (сидячий образ жизни, без тренировок)",
-            "Умеренный (фитнес / прогулки 2–3 раза в неделю)",
-            "Высокий (силовые или кардио тренировки 4–6 раз в неделю)"
-        )))
-        goal = st.selectbox("Главная цель:", list((
+        gender = st.radio("Пол:", ["Мужской", "Женский"], horizontal=True, key="calc_g")
+        activity = st.selectbox("Уровень физической активности:", [
+            "Минимальный (сидячий образ жизни, без тренировок)",
+            "Лёгкий (фитнес / прогулки 1–3 раза в неделю)",
+            "Средний (силовые или кардио 3–5 раз в неделю)",
+            "Высокий (интенсивный спорт каждый день)"
+        ], index=1, key="calc_act")
+        goal = st.selectbox("Главная цель:", [
             "Поддержание здоровья и формы",
             "Похудение (сохранение мышц на дефиците)",
             "Набор мышечной массы"
-        )))
+        ], key="calc_goal")
 
     height_m = height / 100
     bmi = weight / (height_m ** 2)
@@ -376,8 +562,10 @@ with tab_calc:
         calc_weight = weight
 
     coeff = 1.2
-    if "Умеренный" in activity:
-        coeff += 0.3
+    if "Лёгкий" in activity:
+        coeff += 0.2
+    elif "Средний" in activity:
+        coeff += 0.35
     elif "Высокий" in activity:
         coeff += 0.5
 
@@ -404,10 +592,11 @@ with tab_calc:
 
     st.markdown("---")
 
-    res1, res2, res3 = st.columns(3)
+    res1, res2, res3, res4 = st.columns(4)
     res1.metric("🎯 Ваша норма белка в день", f"{daily_protein} г", f"Диапазон: {min_protein}–{max_protein} г")
-    res2.metric("🍽️ Оптимально за 1 приём пищи", f"~{per_meal} г", "При 3–4 приёмах пищи в день")
-    res3.metric("⚖️ Ваш индекс массы тела (ИМТ)", f"{bmi:.1f}", "Учтён в формуле расчёта")
+    res2.metric("🍽️ Оптимально за 1 приём", f"~{per_meal} г", "При 3–4 приёмах пищи")
+    res3.metric("⚖️ Индекс массы тела (ИМТ)", f"{bmi:.1f}", "Учтён в формуле расчёта")
+    res4.metric("🔥 Калорийность из белка", f"{daily_protein * 4} ккал", f"{round(coeff, 2)} г на 1 кг веса")
 
     st.info(f"💡 **Учёт возраста ({age} лет):** {age_note}")
 
@@ -415,12 +604,12 @@ with tab_calc:
 
     with g_chart1:
         comp_df = pd.DataFrame({
-            "Уровень потребления": list((
+            "Уровень потребления": [
                 "Минимум ВОЗ (чтобы не болеть)",
                 "Средний рацион обычного человека",
                 "ВАША ИНДИВИДУАЛЬНАЯ НОРМА"
-            )),
-            "Грамм белка в день": list((round(calc_weight * 0.8), round(calc_weight * 1.0), daily_protein))
+            ],
+            "Грамм белка в день": [round(calc_weight * 0.8), round(calc_weight * 1.0), daily_protein]
         })
         fig_comp = px.bar(
             comp_df,
@@ -429,23 +618,24 @@ with tab_calc:
             text="Грамм белка в день",
             color="Уровень потребления",
             title="📊 Сравнение вашей нормы с базовыми показателями",
-            color_discrete_sequence=list(("#B0BEC5", "#90CAF9", "#2E7D32"))
+            color_discrete_sequence=["#B0BEC5", "#90CAF9", "#2E7D32"]
         )
         fig_comp.update_traces(textposition="outside")
-        fig_comp.update_layout(showlegend=False, height=380, yaxis_range=list((0, max(daily_protein * 1.3, 120))))
-        st.plotly_chart(fig_comp, use_container_width=True)
+        fig_comp.update_layout(showlegend=False, height=380, yaxis_range=[0, max(daily_protein * 1.3, 120)])
+        st.plotly_chart(fig_comp, use_container_width=True, key="calc_comp")
 
     with g_chart2:
         sources_df = pd.DataFrame({
-            "Продукт (на 100 г)": list((
+            "Продукт (на 100 г)": [
+                "Чечевица / нут (сухие)",
                 "Куриная грудка / индейка",
                 "Тунец / горбуша",
-                "Творог 5%",
                 "Говядина постная",
-                "Яйца куриные (2 шт)",
-                "Чечевица / нут (сухие)"
-            )),
-            "Белок (г)": list((23, 21, 18, 20, 13, 24))
+                "Творог 5%",
+                "Тофу плотный",
+                "Яйца куриные (2 шт)"
+            ],
+            "Белок (г)": [24, 23, 21, 20, 18, 16, 13]
         })
         fig_sources = px.bar(
             sources_df,
@@ -462,16 +652,44 @@ with tab_calc:
             showlegend=False,
             coloraxis_showscale=False,
             height=380,
-            xaxis_range=list((0, 30)),
+            xaxis_range=[0, 30],
             yaxis=dict(autorange="reversed")
         )
-        st.plotly_chart(fig_sources, use_container_width=True)
+        st.plotly_chart(fig_sources, use_container_width=True, key="calc_sources")
 
     st.markdown("---")
-    st.subheader("📖 Как правильно потреблять белок в течение дня?")
-    st.markdown("""
-    * **Распределяйте белок равномерно.** Организм эффективнее всего использует белок для восстановления тканей, когда вы получаете по **25–40 г белка за каждый основной приём пищи** (завтрак, обед, ужин), а не съедаете всю норму за один раз вечером.
-    * **Сочетайте животные и растительные источники.** Животный белок (мясо, рыба, яйца, молочные продукты) содержит полный набор незаменимых аминокислот, а растительный (бобовые, крупы, орехи, тофу) обогащает рацион клетчаткой и витаминами.
-    * **Не забывайте о воде и овощах.** При увеличении доли белка в рационе важно пить достаточно чистой воды и добавлять свежие овощи или зелень к каждому приёму пищи для комфортного пищеварения.
-    * **Регулярность важнее идеальных цифр.** Отклонение в пределах **±10–15 г** от вашей дневной нормы абсолютно нормально — ориентируйтесь на средний показатель за неделю.
-    """)
+    st.subheader("⏱️ Как правильно распределять белок в течение дня?")
+
+    dist_col1, dist_col2 = st.columns([1.1, 1])
+
+    with dist_col1:
+        p_b = round(daily_protein * 0.28)
+        p_l = round(daily_protein * 0.34)
+        p_s = round(daily_protein * 0.13)
+        p_d = daily_protein - (p_b + p_l + p_s)
+
+        meal_prot_df = pd.DataFrame({
+            "Приём пищи": ["Завтрак (28%)", "Обед (34%)", "Перекус (13%)", "Ужин (25%)"],
+            "Рекомендуемый белок (г)": [p_b, p_l, p_s, p_d]
+        })
+        fig_meal_prot = px.bar(
+            meal_prot_df,
+            x="Приём пищи",
+            y="Рекомендуемый белок (г)",
+            text="Рекомендуемый белок (г)",
+            color="Приём пищи",
+            title=f"Ваш идеальный график белка ({daily_protein} г за день)",
+            color_discrete_sequence=["#4CAF50", "#2E7D32", "#81C784", "#388E3C"]
+        )
+        fig_meal_prot.update_traces(textposition="outside")
+        fig_meal_prot.update_layout(showlegend=False, height=370, yaxis_range=[0, max(p_l * 1.35, 45)])
+        st.plotly_chart(fig_meal_prot, use_container_width=True, key="calc_dist")
+
+    with dist_col2:
+        st.markdown("""
+        * **Распределяйте белок равномерно.** Организм эффективнее всего использует белок для восстановления тканей, когда вы получаете по **25–40 г белка за каждый основной приём пищи** (завтрак, обед, ужин), а не съедаете всю норму за один раз вечером.
+        * **Сочетайте животные и растительные источники.** Животный белок (мясо, рыба, яйца, молочные продукты) содержит полный набор незаменимых аминокислот, а растительный (бобовые, крупы, орехи, тофу) обогащает рацион клетчаткой и витаминами.
+        * **Не забывайте о воде и овощах.** При увеличении доли белка в рационе важно пить достаточно чистой воды и добавлять свежие овощи или зелень к каждому приёму пищи для комфортного пищеварения.
+        * **Регулярность важнее идеальных цифр.** Отклонение в пределах **±10–15 г** от вашей дневной нормы абсолютно нормально — ориентируйтесь на средний показатель за неделю.
+        """)
+
